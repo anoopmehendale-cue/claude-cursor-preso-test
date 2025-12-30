@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Lab Model - Mid-Market Agencies</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Poppins:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0a0a;
+            --text-light: #ffffff;
+            --text-gray: #888888;
+            --accent-cyan: #00ffff;
+            --accent-green: #00ff88;
+            --accent-orange: #ff6b35;
+            --accent-purple: #a855f7;
+            --nav-bg: #111111;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Chapter Navigation */
+        .chapter-nav {
+            width: 280px;
+            background: var(--nav-bg);
+            padding: 40px 30px;
+            border-right: 1px solid #222;
+            overflow-y: auto;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            z-index: 100;
+        }
+
+        .chapter-nav h3 {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-gray);
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+
+        .chapter-item {
+            padding: 12px 0;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-gray);
+            transition: all 0.3s ease;
+            border-left: 2px solid transparent;
+            padding-left: 15px;
+            margin-bottom: 8px;
+        }
+
+        .chapter-item:hover {
+            color: var(--text-light);
+        }
+
+        .chapter-item.active {
+            color: var(--accent-cyan);
+            border-left-color: var(--accent-cyan);
+            font-weight: 600;
+        }
+
+        /* Main Slide Area */
+        .slide-container {
+            margin-left: 280px;
+            flex: 1;
+            position: relative;
+            height: 100vh;
+        }
+
+        .slide {
+            display: none;
+            height: 100vh;
+            padding: 80px 100px;
+            position: relative;
+            animation: slideIn 0.6s ease;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Slide Counter */
+        .slide-counter {
+            position: fixed;
+            top: 40px;
+            right: 60px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--text-gray);
+            z-index: 200;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 72px;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            font-size: 48px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 25px;
+        }
+
+        .stat-number {
+            font-size: 120px;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 20px;
+        }
+
+        .stat-label {
+            font-size: 28px;
+            font-weight: 300;
+            color: var(--text-gray);
+            line-height: 1.4;
+        }
+
+        .highlight {
+            position: relative;
+            display: inline-block;
+        }
+
+        .highlight::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: currentColor;
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        /* Layout Utilities */
+        .split-view {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 60px;
+            margin-top: 60px;
+        }
+
+        .metric-item {
+            text-align: left;
+        }
+
+        .list-minimal {
+            list-style: none;
+            margin-top: 40px;
+        }
+
+        .list-minimal li {
+            padding: 20px 0;
+            font-size: 24px;
+            font-weight: 300;
+            border-bottom: 1px solid #222;
+            display: flex;
+            align-items: center;
+        }
+
+        .list-minimal li::before {
+            content: '→';
+            margin-right: 20px;
+            font-size: 28px;
+            color: var(--accent-cyan);
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            margin-top: 60px;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .timeline-marker {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            margin-right: 30px;
+            flex-shrink: 0;
+        }
+
+        .timeline-content {
+            padding-top: 10px;
+        }
+
+        .timeline-content h3 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .timeline-content p {
+            font-size: 18px;
+            color: var(--text-gray);
+            font-weight: 300;
+        }
+
+        /* Vendor Cards */
+        .vendor-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .vendor-card {
+            background: #151515;
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid #222;
+            transition: all 0.3s ease;
+        }
+
+        .vendor-card:hover {
+            border-color: var(--accent-cyan);
+            transform: translateY(-5px);
+        }
+
+        .vendor-card h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: var(--accent-cyan);
+        }
+
+        .vendor-card p {
+            font-size: 14px;
+            color: var(--text-gray);
+            line-height: 1.6;
+        }
+
+        .vendor-logo {
+            width: 100%;
+            max-width: 180px;
+            height: auto;
+            max-height: 60px;
+            object-fit: contain;
+            margin-bottom: 20px;
+            filter: brightness(0.9);
+            transition: filter 0.3s ease;
+        }
+
+        .vendor-card:hover .vendor-logo {
+            filter: brightness(1.1);
+        }
+
+        /* Price Tags */
+        .price-tag {
+            display: inline-block;
+            padding: 8px 20px;
+            background: var(--accent-green);
+            color: var(--bg-dark);
+            font-weight: 700;
+            border-radius: 20px;
+            font-size: 18px;
+            margin-left: 15px;
+        }
+
+        /* Comparison Table */
+        .comparison {
+            margin-top: 50px;
+        }
+
+        .comparison-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr 2fr;
+            gap: 30px;
+            padding: 25px 0;
+            border-bottom: 1px solid #222;
+            align-items: center;
+        }
+
+        .comparison-row:first-child {
+            border-top: 1px solid #222;
+        }
+
+        .comparison-label {
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .comparison-value {
+            font-size: 16px;
+            color: var(--text-gray);
+        }
+
+        /* Callout Box */
+        .callout {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+            border-left: 4px solid var(--accent-cyan);
+            padding: 40px;
+            margin-top: 50px;
+            border-radius: 4px;
+        }
+
+        .callout h3 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .callout p {
+            font-size: 18px;
+            color: var(--text-gray);
+            font-weight: 300;
+            line-height: 1.6;
+        }
+
+        /* Accent Colors per Slide */
+        .slide[data-accent="cyan"] .stat-number,
+        .slide[data-accent="cyan"] h1,
+        .slide[data-accent="cyan"] .highlight {
+            color: var(--accent-cyan);
+        }
+
+        .slide[data-accent="green"] .stat-number,
+        .slide[data-accent="green"] h1,
+        .slide[data-accent="green"] .highlight {
+            color: var(--accent-green);
+        }
+
+        .slide[data-accent="orange"] .stat-number,
+        .slide[data-accent="orange"] h1,
+        .slide[data-accent="orange"] .highlight {
+            color: var(--accent-orange);
+        }
+
+        .slide[data-accent="purple"] .stat-number,
+        .slide[data-accent="purple"] h1,
+        .slide[data-accent="purple"] .highlight {
+            color: var(--accent-purple);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1400px) {
+            h1 { font-size: 56px; }
+            .stat-number { font-size: 100px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-counter">
+        <span id="current-slide">1</span> / <span id="total-slides">0</span>
+    </div>
+
+    <div class="presentation-container">
+        <!-- Chapter Navigation -->
+        <nav class="chapter-nav">
+            <h3>Chapters</h3>
+            <div class="chapter-item active" data-chapter="0">The Opportunity</div>
+            <div class="chapter-item" data-chapter="1">Market Reality</div>
+            <div class="chapter-item" data-chapter="2">The Barriers</div>
+            <div class="chapter-item" data-chapter="3">Voice AI Solutions</div>
+            <div class="chapter-item" data-chapter="4">Deployment Speed</div>
+            <div class="chapter-item" data-chapter="5">Marketing Automation</div>
+            <div class="chapter-item" data-chapter="6">GEO Revolution</div>
+            <div class="chapter-item" data-chapter="7">Healthcare Vertical</div>
+            <div class="chapter-item" data-chapter="8">Patient Engagement</div>
+            <div class="chapter-item" data-chapter="9">Technology Stack</div>
+            <div class="chapter-item" data-chapter="10">Core Vendors</div>
+            <div class="chapter-item" data-chapter="11">Value Proposition</div>
+            <div class="chapter-item" data-chapter="12">Implementation</div>
+            <div class="chapter-item" data-chapter="13">90-Day Roadmap</div>
+            <div class="chapter-item" data-chapter="14">The Value Proposition</div>
+        </nav>
+
+        <!-- Slides -->
+        <div class="slide-container">
+            
+            <!-- Slide 1: The Opportunity -->
+            <div class="slide active" data-accent="cyan">
+                <div class="split-view">
+                    <div>
+                        <h1>The <span class="highlight">AI Squeeze</span></h1>
+                        <p class="stat-label">Mid-sized agencies caught between enterprise giants and nimble startups</p>
+                    </div>
+                    <div>
+                        <div class="metric-grid">
+                            <div class="metric-item">
+                                <div class="stat-number">91%</div>
+                                <div class="stat-label">Exploring AI</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="stat-number">74%</div>
+                                <div class="stat-label">Struggle to scale value</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2: Market Reality -->
+            <div class="slide" data-accent="orange">
+                <h2>The Uncomfortable Middle</h2>
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="stat-number" style="font-size: 80px;">$300M+</div>
+                        <div class="stat-label">Holding company AI investments<br>(Publicis, WPP, Accenture)</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="stat-number" style="font-size: 80px;">6%</div>
+                        <div class="stat-label">Qualify as "AI high performers"<br>(out of 69% using GenAI)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: The Barriers -->
+            <div class="slide" data-accent="purple">
+                <h2>Three Critical Barriers</h2>
+                <ul class="list-minimal">
+                    <li>Lack of technical expertise <span class="price-tag">37%</span></li>
+                    <li>Data quality issues <span class="price-tag">64%</span></li>
+                    <li>Unclear ROI <span class="price-tag">25%</span></li>
+                </ul>
+                <div class="callout" style="margin-top: 80px;">
+                    <p style="font-size: 24px; font-weight: 400; color: var(--text-light);">An external AI Lab model directly solves all three</p>
+                </div>
+            </div>
+
+            <!-- Slide 4: Voice AI -->
+            <div class="slide" data-accent="cyan">
+                <h1>Voice AI</h1>
+                <p class="stat-label" style="font-size: 32px; margin-bottom: 60px;">Fastest path to demonstrable value</p>
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="stat-number" style="font-size: 90px;">$47.5B</div>
+                        <div class="stat-label">Market by 2034</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="stat-number" style="font-size: 90px;">37%</div>
+                        <div class="stat-label">Healthcare CAGR<br>(highest growth)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Deployment Speed -->
+            <div class="slide" data-accent="green">
+                <h2>30-Day Deployments</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker" style="background: var(--accent-green);">Week 1</div>
+                        <div class="timeline-content">
+                            <h3>AI SDR Setup</h3>
+                            <p>Instant lead qualification with BANT criteria</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker" style="background: var(--accent-green);">Week 2</div>
+                        <div class="timeline-content">
+                            <h3>24/7 AI Receptionist</h3>
+                            <p>Appointment scheduling with calendar integration</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker" style="background: var(--accent-green);">Week 3-4</div>
+                        <div class="timeline-content">
+                            <h3>Testing & Optimization</h3>
+                            <p>57% reduction in call abandonment documented</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Marketing Automation -->
+            <div class="slide" data-accent="purple">
+                <h1>Marketing<br>Automation</h1>
+                <p class="stat-label" style="font-size: 32px; margin-bottom: 40px;">Sustainable competitive advantage</p>
+                <div class="metric-item">
+                    <div class="stat-number" style="font-size: 100px;">58%</div>
+                    <div class="stat-label">Of Google searches now end without a click</div>
+                </div>
+            </div>
+
+            <!-- Slide 7: GEO Revolution -->
+            <div class="slide" data-accent="cyan">
+                <h2>Generative Engine Optimization</h2>
+                <p class="stat-label" style="font-size: 24px; margin-bottom: 50px;">The new frontier of visibility</p>
+                <ul class="list-minimal">
+                    <li>ChatGPT: 180M+ monthly users</li>
+                    <li>Citation optimization: 30-40% visibility boost</li>
+                    <li>AI audit & restructuring services</li>
+                </ul>
+            </div>
+
+            <!-- Slide 8: Healthcare Vertical -->
+            <div class="slide" data-accent="orange">
+                <h1>Healthcare<br><span class="highlight">Premium</span></h1>
+                <div class="metric-grid" style="margin-top: 80px;">
+                    <div class="metric-item">
+                        <div class="stat-number" style="font-size: 100px;">20x</div>
+                        <div class="stat-label">Patient engagement growth YoY</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="stat-number" style="font-size: 100px;">10x</div>
+                        <div class="stat-label">Prior authorization automation growth</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: Patient Engagement -->
+            <div class="slide" data-accent="green">
+                <h2>Patient Engagement ROI</h2>
+                <div class="comparison">
+                    <div class="comparison-row">
+                        <div class="comparison-label">Metric</div>
+                        <div class="comparison-label">Before AI</div>
+                        <div class="comparison-label">With AI</div>
+                    </div>
+                    <div class="comparison-row">
+                        <div class="comparison-label">Call Abandonment</div>
+                        <div class="comparison-value">Baseline</div>
+                        <div class="comparison-value" style="color: var(--accent-green); font-weight: 700;">-57%</div>
+                    </div>
+                    <div class="comparison-row">
+                        <div class="comparison-label">Pre-charting Completion</div>
+                        <div class="comparison-value">Baseline</div>
+                        <div class="comparison-value" style="color: var(--accent-green); font-weight: 700;">+20%</div>
+                    </div>
+                    <div class="comparison-row">
+                        <div class="comparison-label">Team Capacity</div>
+                        <div class="comparison-value">1x</div>
+                        <div class="comparison-value" style="color: var(--accent-green); font-weight: 700;">+360%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 10: Technology Stack -->
+            <div class="slide" data-accent="purple">
+                <h1>15 Curated<br>Vendors</h1>
+                <p class="stat-label" style="font-size: 28px; margin-top: 30px;">Three-tiered architecture for maximum flexibility</p>
+            </div>
+
+            <!-- Slide 11: Core Vendors -->
+            <div class="slide" data-accent="cyan">
+                <h2>Core Healthcare-Ready Stack</h2>
+                <div class="vendor-grid">
+                    <div class="vendor-card">
+                        <img src="retell-logo.png" alt="Retell AI" class="vendor-logo">
+                        <h3>Retell AI</h3>
+                        <p>Voice agents with HIPAA compliance. $0.07-0.08/min transparent pricing.</p>
+                    </div>
+                    <div class="vendor-card">
+                        <div style="height: 60px; margin-bottom: 20px; display: flex; align-items: center; color: var(--text-gray); font-size: 18px; font-weight: 600;">Synthflow</div>
+                        <h3>Synthflow</h3>
+                        <p>White-label solution. $1,250-1,400/mo with unlimited sub-accounts.</p>
+                    </div>
+                    <div class="vendor-card">
+                        <img src="n8n-logo.png" alt="n8n" class="vendor-logo">
+                        <h3>n8n</h3>
+                        <p>Workflow automation. Self-hosted enables HIPAA compliance.</p>
+                    </div>
+                    <div class="vendor-card">
+                        <img src="crewai-logo.svg" alt="CrewAI Enterprise" class="vendor-logo">
+                        <h3>CrewAI Enterprise</h3>
+                        <p>Multi-agent orchestration. 10M+ agents/month for Fortune 500.</p>
+                    </div>
+                    <div class="vendor-card">
+                        <img src="synthesia-logo.svg" alt="Synthesia" class="vendor-logo">
+                        <h3>Synthesia</h3>
+                        <p>Corporate video. SOC 2 Type II. Used by 90% of Fortune 100.</p>
+                    </div>
+                    <div class="vendor-card">
+                        <img src="bastiongpt-logo.avif" alt="BastionGPT" class="vendor-logo">
+                        <h3>BastionGPT</h3>
+                        <p>HIPAA-compliant clinical documentation with BAAs included.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 12: Revenue Models -->
+            <div class="slide" data-accent="green">
+                <h2>Value Proposition</h2>
+                <ul class="list-minimal">
+                    <li>Discovery & Strategy</li>
+                    <li>Fractional AI Leadership</li>
+                    <li>Implementation Partnership</li>
+                    <li>Ongoing Optimization</li>
+                </ul>
+                <div style="margin-top: 60px;">
+                    <p style="font-size: 28px; color: var(--text-light);">
+                        Initial 3-Month Retainer <span class="price-tag">$30K/month</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Slide 13: Implementation -->
+            <div class="slide" data-accent="orange">
+                <h1>60-90 Day<br>Pilots</h1>
+                <div class="callout" style="margin-top: 60px;">
+                    <h3>Target Outcomes at 90 Days</h3>
+                    <p style="font-size: 22px; margin-top: 20px;">
+                        20-35% reduction in handle time<br>
+                        10-25% increase in deflection<br>
+                        75%+ user adoption<br>
+                        <strong style="color: var(--accent-orange);">Trajectory toward 200%+ ROI within 12 months</strong>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Slide 14: 90-Day Roadmap -->
+            <div class="slide" data-accent="purple">
+                <h2>90-Day Implementation Roadmap</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker" style="background: var(--accent-purple);">1-15</div>
+                        <div class="timeline-content">
+                            <h3>Discovery & Assessment</h3>
+                            <p>AI readiness audit, identify 2-3 high-impact use cases, baseline metrics</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker" style="background: var(--accent-purple);">16-45</div>
+                        <div class="timeline-content">
+                            <h3>Foundation Building</h3>
+                            <p>Vendor selection, platform configuration, team training, launch first pilot</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker" style="background: var(--accent-purple);">46-75</div>
+                        <div class="timeline-content">
+                            <h3>Pilot Optimization</h3>
+                            <p>Monitor performance, iterate workflows, expand to additional use cases</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker" style="background: var(--accent-purple);">76-90</div>
+                        <div class="timeline-content">
+                            <h3>Scale & Handoff</h3>
+                            <p>ROI report, optimization structure, playbook delivery</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 15: Value Proposition -->
+            <div class="slide" data-accent="cyan">
+                <h1>Why External<br>AI Lab?</h1>
+                <ul class="list-minimal">
+                    <li>No long-term employment commitments</li>
+                    <li>60-90 days vs 6+ months for internal builds</li>
+                    <li>Top AI talent at mid-market budgets</li>
+                    <li>No training costs, benefits, or platform updates</li>
+                </ul>
+                <div class="callout" style="margin-top: 60px; border-left-color: var(--accent-cyan);">
+                    <p style="font-size: 28px; font-weight: 600; color: var(--accent-cyan);">
+                        80% AI project failure rate for internal teams (McKinsey)
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const chapterItems = document.querySelectorAll('.chapter-item');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current-slide').textContent = currentSlide + 1;
+            
+            // Update chapter navigation
+            chapterItems.forEach(item => item.classList.remove('active'));
+            const activeChapter = document.querySelector(`[data-chapter="${currentSlide}"]`);
+            if (activeChapter) {
+                activeChapter.classList.add('active');
+            }
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Chapter navigation clicks
+        chapterItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const slideNumber = parseInt(item.getAttribute('data-chapter'));
+                showSlide(slideNumber);
+            });
+        });
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>
